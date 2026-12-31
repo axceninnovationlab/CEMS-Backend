@@ -10,7 +10,7 @@ Express and PostgreSQL API for Calibration Equipment Management System (CEMS). I
 ## Local setup
 
 1. Create a PostgreSQL database, for example `cems_db`.
-2. Copy `.env.example` to `.env` and set `DATABASE_URL` and a private `JWT_SECRET` with at least 32 characters. Configure SMTP or WhatsApp values only if you want live reminders.
+2. Copy `.env.example` to `.env` and set `DATABASE_URL` and a private `JWT_SECRET` with at least 32 characters. Configure SMTP or WhatsApp values only if you want live reminders or password reset emails.
 3. Install and start the API:
 
    ```powershell
@@ -25,6 +25,12 @@ The frontend runs at `http://localhost:5173` and uses the Vite proxy to call thi
 ## Accounts
 
 The first account registered becomes the admin. Admins can create staff accounts from the frontend. Passwords are stored as bcrypt hashes, and authenticated API requests use JWT bearer tokens.
+
+## Password reset email
+
+Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, and `MAIL_FROM`, plus `FRONTEND_URL` for the deployed frontend. In Vercel, add these as backend project environment variables for Production and Preview, then redeploy. For Gmail, use a Google app password rather than the account password. Reset links expire after 30 minutes and can only be used once.
+
+The backend schema includes `password_reset_tokens`. Local startup creates it automatically. For an already-running hosted database, apply the updated `src/schema.sql` in the Neon SQL Editor before using password reset.
 
 ## API areas
 
