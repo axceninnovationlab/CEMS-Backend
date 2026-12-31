@@ -85,6 +85,7 @@ CREATE TABLE IF NOT EXISTS calibrations (
   entered_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 CREATE INDEX IF NOT EXISTS calibrations_inst_idx ON calibrations (instrument_id, cal_date DESC);
+CREATE INDEX IF NOT EXISTS calibrations_date_idx ON calibrations (cal_date DESC, id DESC);
 
 -- 6. msa_studies
 CREATE TABLE IF NOT EXISTS msa_studies (

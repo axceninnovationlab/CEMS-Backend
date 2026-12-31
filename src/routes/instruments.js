@@ -15,21 +15,9 @@ router.get('/', asyncHandler(async (req, res) => {
   if (status === 'obsolete') where.push('v.obsolete_on IS NOT NULL');
   else if (status === 'repair') where.push('v.obsolete_on IS NULL AND v.under_repair');
   else if (status) { where.push('v.obsolete_on IS NULL'); add('v.cal_status=?', status); }
-  const listSelect = s.SELECT.replace(' FROM v_instruments v',
-    `, COALESCE(ch.hist, '[]'::json) AS hist, COALESCE(mh.msa_hist, '[]'::json) AS "msaHist" FROM v_instruments v`);
   const { rows } = await pool.query(
-    `${listSelect} LEFT JOIN LATERAL (
-       SELECT json_agg(json_build_object('id', c.id, 'date', c.cal_date, 'lab', c.lab_name, 'labId', c.lab_id,
-         'cert', c.certificate_no, 'result', c.result, 'fileId', c.file_id, 'entered', c.entered_at, 'enteredBy', u.name)
-         ORDER BY c.cal_date, c.id) AS hist
-       FROM calibrations c LEFT JOIN users u ON u.id=c.entered_by WHERE c.instrument_id=v.id
-     ) ch ON TRUE
-     LEFT JOIN LATERAL (
-       SELECT json_agg(json_build_object('id', m.id, 'date', m.study_date, 'grr', m.grr, 'result', m.result,
-         'fileId', m.file_id, 'entered', m.entered_at, 'enteredBy', u.name) ORDER BY m.study_date, m.id) AS msa_hist
-       FROM msa_studies m LEFT JOIN users u ON u.id=m.entered_by WHERE m.instrument_id=v.id
-     ) mh ON TRUE
-     ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY (v.obsolete_on IS NOT NULL), v.days_left`, args);
+    `${s.SELECT} ${where.length ? 'WHERE ' + where.join(' AND ') : ''}
+     ORDER BY (v.obsolete_on IS NOT NULL), v.days_left`, args);
   res.json(rows);
 }));
 
